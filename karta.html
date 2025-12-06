@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Қауіпсіз Навигатор</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #0f0f0f;
+        color: white;
+    }
+
+    .container {
+        margin-top: 50px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        padding: 20px;
+    }
+
+    .block {
+        background: #1c1c1c;
+        padding: 20px;
+        border-radius: 20px;
+        text-align: center;
+        border: 2px solid #333;
+        transition: 0.3s;
+    }
+
+    .block:hover {
+        transform: scale(1.03);
+        border-color: #777;
+    }
+
+    .logo {
+        width: 170px;
+        height: 170px;
+        object-fit: contain;
+        margin-bottom: 15px;
+    }
+
+    .map {
+        margin-top: 18px;
+        width: 100%;
+        height: 320px;
+        border-radius: 15px;
+        border: none;
+    }
+
+    .video-section {
+        width: 90%;
+        margin: 50px auto;
+        background: #1e1e1e;
+        border-radius: 20px;
+        padding: 25px;
+        border: 2px solid #333;
+    }
+
+    .video-frame {
+        width: 100%;
+        height: 480px;
+        border-radius: 15px;
+        border: none;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- YOUTUBE -->
+    <div class="block">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" class="logo">
+        <h3>YouTube</h3>
+
+        <!-- Google Maps FULL working code -->
+        <iframe class="map"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3313.151507019428!2d-118.34035042430682!3d34.14801481229395!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80c2bf278e6b61fb%3A0x6f25958c413a0701!2sYouTube%20Studios!5e0!3m2!1sen!2skz!4v1700000000000"
+            loading="lazy" allowfullscreen>
+        </iframe>
+    </div>
+
+    <!-- VS CODE -->
+    <div class="block">
+        <img src="https://code.visualstudio.com/assets/images/code-stable.png" class="logo">
+        <h3>Visual Studio Code</h3>
+
+        <iframe class="map"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3152.388716867951!2d-122.085608684681!3d37.42206527982569!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808fb0a5df2b14fd%3A0xd48fabf4632d7e6c!2sGoogleplex!5e0!3m2!1sen!2skz!4v1700000000001"
+            loading="lazy" allowfullscreen>
+        </iframe>
+    </div>
+
+    <!-- STEAM -->
+    <div class="block">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" class="logo">
+        <h3>Steam</h3>
+
+        <iframe class="map"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3163.143115774745!2d-122.39308208468999!3d37.78204277975768!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80858064d992e3f5%3A0xf69f8b0ea3884d13!2sValve%20Corporation!5e0!3m2!1sen!2skz!4v1700000000002"
+            loading="lazy" allowfullscreen>
+        </iframe>
+    </div>
+
+    <!-- TELEGRAM -->
+    <div class="block">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" class="logo">
+        <h3>Telegram</h3>
+
+        <iframe class="map"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d23215.87056444214!2d37.618423!3d55.751244!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x46b54a4a5b8f1df3%3A0x99e5296e581e4568!2sTelegram%20Office!5e0!3m2!1sen!2skz!4v1700000000003"
+            loading="lazy" allowfullscreen>
+        </iframe>
+    </div>
+
+</div>
+
+<!-- VIDEO -->
+<div class="video-section">
+    <h2>Біздің сайт туралы видео</h2>
+
+    <iframe class="video-frame"
+        src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+        allowfullscreen>
+    </iframe>
+</div>
+<ul> 
+    <li><a href = "sait16.html">регистрация</a></li>
+     <li><a href = "index.html">о сайте</a></li>
+      <li><a href = "rabota.html">сайт кызметы</a></li>
+      <li><a href = "karta.html">карта и видио</a></li
+ </ul>
+</body>
+</html>

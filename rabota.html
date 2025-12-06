@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Қауіпсіз Навигатор — Жылдам сілтемелер</title>
+<style>
+  :root{
+    --bg: #071022;
+    --card: #0f1b2b;
+    --muted: #9fb7d9;
+    --accent: #5eead4;
+    --text: #eaf4ff;
+    --radius: 16px;
+  }
+
+  /* Light mode vars (will be toggled by JS) */
+  .mode-light {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --muted: #4b5563;
+    --accent: #0ea5a4;
+    --text: #0b1220;
+  }
+
+  .mode-blue {
+    --bg: linear-gradient(180deg,#e6f0ff,#d6e7ff);
+    --card: #eaf3ff;
+    --muted: #184b8b;
+    --accent: #2b6cb0;
+    --text: #062241;
+  }
+
+  html,body{height:100%;margin:0;}
+  body{
+    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 28px;
+    transition: background .25s ease, color .25s ease;
+  }
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    max-width:1100px;
+    margin:0 auto 22px auto;
+  }
+  .brand{
+    display:flex;gap:12px;align-items:center;
+  }
+  .logo-mark{
+    width:46px;height:46px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),#8b5cf6);
+    display:flex;align-items:center;justify-content:center;color:#021; font-weight:700;
+    box-shadow: 0 8px 28px rgba(2,6,23,0.45);
+  }
+  h1{margin:0;font-size:18px}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+
+  /* Mode buttons */
+  .modes{display:flex;gap:8px;align-items:center}
+  .mode-btn{
+    background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:10px;
+    cursor:pointer;color:var(--text);font-weight:600;
+  }
+  .mode-btn:active{transform:translateY(1px)}
+
+  /* Container */
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:18px;
+  }
+
+  /* Card (блок) */
+  .card{
+    background: var(--card);
+    border-radius: var(--radius);
+    padding:22px;
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 12px 30px rgba(2,6,23,0.5);
+    transition: transform .18s ease, box-shadow .18s ease, background .25s ease;
+    overflow: hidden;
+  }
+  .card:hover{ transform: translateY(-6px); box-shadow: 0 22px 50px rgba(2,6,23,0.6); }
+
+  /* Большой логотип */
+  .logo-wrap{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-bottom:16px;
+  }
+  .logo-big{
+    width:180px;
+    height:180px;
+    border-radius:18px;
+    background: rgba(255,255,255,0.03);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid rgba(255,255,255,0.04);
+  }
+  .logo-big img{
+    width:120px;height:120px;object-fit:contain;border-radius:8px;
+  }
+
+  .title{
+    text-align:center;
+    font-size:20px;
+    font-weight:800;
+    margin-bottom:8px;
+    color:var(--accent);
+  }
+
+  .short{
+    text-align:center;
+    color:var(--muted);
+    font-size:15px;
+    margin-bottom:14px;
+  }
+
+  .actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .more-btn{
+    background: linear-gradient(90deg,var(--accent),#7c3aed);
+    border:none;color:#021;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;
+    box-shadow: 0 10px 26px rgba(2,6,23,0.35);
+  }
+  .more-btn.secondary{
+    background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text);
+  }
+
+  /* Expanded content (accordion) */
+  .extra{
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .35s ease, opacity .28s ease;
+    opacity: 0;
+    padding: 0 8px;
+  }
+  .extra.open{
+    opacity: 1;
+    padding-top: 12px;
+    max-height: 1000px; /* large enough to show content */
+  }
+
+  .extra .big-text{
+    font-size:15px;
+    line-height:1.7;
+    color:var(--text);
+    margin-bottom:10px;
+  }
+
+  .extra .photo-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-bottom:10px;
+  }
+  .extra .photo{
+    width:180px;
+    height:110px;
+    border-radius:8px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.04);
+    background:rgba(255,255,255,0.02);
+  }
+  .extra .photo img{width:100%;height:100%;object-fit:cover;display:block}
+
+  .usage{
+    font-size:14px;color:var(--muted);
+    background: rgba(255,255,255,0.02);
+    padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);
+  }
+
+  /* Responsive */
+  @media (min-width:900px){
+    .container{grid-template-columns: 1fr 1fr; }
+    .logo-big{ width:200px; height:200px;}
+    .logo-big img{ width:140px; height:140px;}
+  }
+  @media (max-width:520px){
+    .logo-big{ width:140px; height:140px;}
+    .logo-big img{ width:100px; height:100px;}
+    .extra .photo{ width:140px;height:80px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo-mark">SN</div>
+    <div>
+      <h1>Қауіпсіз Навигатор — Жылдам сілтемелер</h1>
+      <p class="lead">Сайт — интернетте қауіпсіз өту және сенімді ресурс табуға арналған көмекші</p>
+    </div>
+  </div>
+
+  <div class="modes" title="Түс режимдерін ауыстыру">
+    <button class="mode-btn" data-mode="dark">Қараңғы</button>
+    <button class="mode-btn" data-mode="light">Жарық</button>
+    <button class="mode-btn" data-mode="blue">Көк</button>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- YouTube -->
+  <article class="card" id="card-youtube">
+    <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube ашу">
+      <div class="logo-wrap">
+        <div class="logo-big">
+          <img src="https://logo.clearbit.com/youtube.com" alt="YouTube логотипі">
+        </div>
+      </div>
+    </a>
+
+    <div class="title">YouTube</div>
+    <div class="short">YouTube – видео көру және оқу платформасы.</div>
+
+    <div class="actions">
+      <button class="more-btn" data-target="youtube">Ещё</button>
+      <a class="more-btn secondary" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">Сайтқа өту</a>
+    </div>
+
+    <div class="extra" id="extra-youtube">
+      <div class="big-text">
+        YouTube — әлемдегі ең үлкен видео платформалардың бірі. Мұнда курс, оқулық, ойын-шығарылым және көңіл көтеретін контент бар.
+        Қолданушылар өз арнасын аша алады, видео жүктеп, пікір алмасып, лайк қояды. Қауіпсіздік үшін ресми арналар мен түсінікті сипаттамалары бар бейнелерді таңдаңыз.
+        Сонымен қатар, видео түсініктемелер арқылы қосымша ақпарат пен сілтемелер табуға болады. Оқу мақсатында көптеген тегін сабақтар мен тренингтер бар.
+        Егер бағдарламаны немесе құралды қалай қолдану керектігін іздесеңіз — YouTube-та сапалы видео-оқулықтар өте көп.
+      </div>
+
+      <div class="photo-row">
+        <div class="photo"><img src="https://images.unsplash.com/photo-1520975914172-0b4a8b0f3e3b?q=80&w=800&auto=format&fit=crop" alt="YouTube example"></div>
+        <div class="photo"><img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=800&auto=format&fit=crop" alt="Video learning"></div>
+      </div>
+
+      <div class="usage">
+        Қалай қолдану: сайтқа кіріп, қажет тақырыпты (мысалы "Python tutorial") іздеу жолағына енгізіңіз.
+        Видео сипаттамасындағы ресми сайттар мен жүктеу сілтемелеріне ғана сеніңіз. Қосымшада шетелдік арналардан ғана емес, ресми немесе беделді авторлардан алынған материалдарға да қараңыз.
+      </div>
+    </div>
+  </article>
+
+  <!-- VS Code -->
+  <article class="card" id="card-vscode">
+    <a href="https://code.visualstudio.com" target="_blank" rel="noopener noreferrer" aria-label="VS Code">
+      <div class="logo-wrap">
+        <div class="logo-big">
+          <img src="https://logo.clearbit.com/code.visualstudio.com" alt="VS Code логотипі">
+        </div>
+      </div>
+    </a>
+
+    <div class="title">Visual Studio Code</div>
+    <div class="short">VS Code — жеңіл, кеңейтімдерге бай код редакторы.</div>
+
+    <div class="actions">
+      <button class="more-btn" data-target="vscode">Ещё</button>
+      <a class="more-btn secondary" href="https://code.visualstudio.com" target="_blank" rel="noopener noreferrer">Сайтқа өту</a>
+    </div>
+
+    <div class="extra" id="extra-vscode">
+      <div class="big-text">
+        Visual Studio Code — көптеген тілдерді қолдайтын, еркін және жеңіл редактор. Кеңейтімдер арқылы Python, JavaScript, C# және басқа тілдерге арналған құралдарды қосуға болады.
+        Код редакциясы, терминал, Git интеграциясы сол жерден істеледі. Құралдар мен плагиндерді орнатқанда ресми Marketplace-тан алуға тырысыңыз.
+        Бастапқыда қолдану жеңіл: жаңа файл ашып, тіл таңдасаңыз жеткілікті. Жинақы конфигурациялар арқылы жұмыс процесіңізді автоматтандыруға болады.
+        VS Code-ты орнатпас бұрын ресми сайттан жүктеп алып, жүйелік талаптарға сәйкес екенін тексеріңіз.
+      </div>
+
+      <div class="photo-row">
+        <div class="photo"><img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop" alt="VS Code"></div>
+        <div class="photo"><img src="https://images.unsplash.com/photo-1555949963-aa79dcee981d?q=80&w=800&auto=format&fit=crop" alt="Code editor"></div>
+      </div>
+
+      <div class="usage">
+        Қалай қолдану: ресми сайттан орнатып, қажет кеңейтімді Extensions бөлімінен табыңыз. Git және терминалды баптап, жобаларды оңай қадағалауға болады.
+      </div>
+    </div>
+  </article>
+
+  <!-- Visual Studio -->
+  <article class="card" id="card-visualstudio">
+    <a href="https://visualstudio.microsoft.com" target="_blank" rel="noopener noreferrer" aria-label="Visual Studio">
+      <div class="logo-wrap">
+        <div class="logo-big">
+          <img src="https://logo.clearbit.com/visualstudio.microsoft.com" alt="Visual Studio логотипі">
+        </div>
+      </div>
+    </a>
+
+    <div class="title">Visual Studio</div>
+    <div class="short">Кәсіби деңгейдегі толық IDE — үлкен жобалар үшін.</div>
+
+    <div class="actions">
+      <button class="more-btn" data-target="visualstudio">Ещё</button>
+      <a class="more-btn secondary" href="https://visualstudio.microsoft.com" target="_blank" rel="noopener noreferrer">Сайтқа өту</a>
+    </div>
+
+    <div class="extra" id="extra-visualstudio">
+      <div class="big-text">
+        Visual Studio — Windows және кросс-платформалы қосымшаларды дамытатын қуатты жүйе. Ол ауыр жобаларды құру үшін құралдар жинағын ұсынады: дебаг, профайлинг, дизайнерлер және т.б.
+        .NET және C# экожүйесіне терең интеграцияланған. Командалық дамытуды қолдайтын мүмкіндіктері бар.
+        Қолдану үшін жүйелік талаптарды тексеріп, ресми сайттан жүктеңіз. Кәсіби жобаларда лицензия талап етілуі мүмкін.
+      </div>
+
+      <div class="photo-row">
+        <div class="photo"><img src="https://images.unsplash.com/photo-1527689368864-3a821dbccc34?q=80&w=800&auto=format&fit=crop" alt="Visual Studio"></div>
+        <div class="photo"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop" alt="IDE workspace"></div>
+      </div>
+
+      <div class="usage">
+        Қалай қолдану: ресми сайттан жүктеп алып, лицензия мен жүйелік талаптарды тексеріңіз. Үлкен командалар үшін Azure немесе басқа қызметтермен байланыс орнатуға болады.
+      </div>
+    </div>
+  </article>
+
+  <!-- Steam -->
+  <article class="card" id="card-steam">
+    <a href="https://store.steampowered.com" target="_blank" rel="noopener noreferrer" aria-label="Steam">
+      <div class="logo-wrap">
+        <div class="logo-big">
+          <img src="https://logo.clearbit.com/steampowered.com" alt="Steam логотипі">
+        </div>
+      </div>
+    </a>
+
+    <div class="title">Steam</div>
+    <div class="short">Ойындар дүкені, қауымдастық және жаңартулар платформасы.</div>
+
+    <div class="actions">
+      <button class="more-btn" data-target="steam">Ещё</button>
+      <a class="more-btn secondary" href="https://store.steampowered.com" target="_blank" rel="noopener noreferrer">Сайтқа өту</a>
+    </div>
+
+    <div class="extra" id="extra-steam">
+      <div class="big-text">
+        Steam — ойындарды сатып алу, жүктеу және жаңартуларды алу үшін ең әйгілі сервис. Ол әлеуметтік функциялар, қауымдастықтар және сауда жүйесін ұсынады.
+        Ойындарды жүктеп алғанда ресми дүкен арқылы сатып алу қауіпсіз. Кілттер немесе сыртқы сайттардан алынған сілтемелерге абай болыңыз.
+        Steam арқылы достарыңмен байланысып, мультиплеерге қосыласың.
+      </div>
+
+      <div class="photo-row">
+        <div class="photo"><img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=800&auto=format&fit=crop" alt="Steam games"></div>
+        <div class="photo"><img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=800&auto=format&fit=crop" alt="Gaming"></div>
+      </div>
+
+      <div class="usage">
+        Қалай қолдану: ресми сайттан тұтынушы аккаунтын жасап, ойын сатып алып, Steam клиентін орнатып пайдаланыңыз. Төлемдерді тек сенімді карталар арқылы жасаңыз.
+      </div>
+    </div>
+  </article>
+
+  <!-- Wikipedia -->
+  <article class="card" id="card-wikipedia">
+    <a href="https://wikipedia.org" target="_blank" rel="noopener noreferrer" aria-label="Wikipedia">
+      <div class="logo-wrap">
+        <div class="logo-big">
+          <img src="https://logo.clearbit.com/wikipedia.org" alt="Wikipedia логотипі">
+        </div>
+      </div>
+    </a>
+
+    <div class="title">Wikipedia</div>
+    <div class="short">Ашық энциклопедия — кез келген тақырып бойынша мақалалар.</div>
+
+    <div class="actions">
+      <button class="more-btn" data-target="wikipedia">Ещё</button>
+      <a class="more-btn secondary" href="https://wikipedia.org" target="_blank" rel="noopener noreferrer">Сайтқа өту</a>
+    </div>
+
+    <div class="extra" id="extra-wikipedia">
+      <div class="big-text">
+        Wikipedia — еріктілер жасаған үлкен ақпарат қоры. Мақалалар әртүрлі тілдерде бар және жиі жаңарып отырады.
+        Ақпаратты тексеру үшін сілтемелер бөлімін қараңыз және бірнеше дереккөзден салыстырыңыз.
+        Энциклопедияда академиялық тақырыптардан бастап күнделікті өмірге дейінгі барлық мәлімет бар.
+        Мақалалар кейде редакциялануы мүмкін, сондықтан маңызды зерттеулерде бастапқы дереккөздерді тексеру ұсынылады.
+      </div>
+
+      <div class="photo-row">
+        <div class="photo"><img src="https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?q=80&w=800&auto=format&fit=crop" alt="Wikipedia library"></div>
+        <div class="photo"><img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=800&auto=format&fit=crop" alt="Books"></div>
+      </div>
+
+      <div class="usage">
+        Қалай қолдану: іздеу жолағына тақырып енгізіп, мақаланы ашыңыз. Қосымша сенімді дереккөздерді тексеруді ұмытпаңыз.
+      </div>
+    </div>
+  </article>
+
+  <!-- Telegram -->
+  <article class="card" id="card-telegram">
+    <a href="https://web.telegram.org" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+      <div class="logo-wrap">
+        <div class="logo-big">
+          <img src="https://logo.clearbit.com/telegram.org" alt="Telegram логотипі">
+        </div>
+      </div>
+    </a>
+
+    <div class="title">Telegram</div>
+    <div class="short">Жылдам хабарлама алмасу және арналар платформасы.</div>
+
+    <div class="actions">
+      <button class="more-btn" data-target="telegram">Ещё</button>
+      <a class="more-btn secondary" href="https://web.telegram.org" target="_blank" rel="noopener noreferrer">Сайтқа өту</a>
+    </div>
+
+    <div class="extra" id="extra-telegram">
+      <div class="big-text">
+        Telegram — қауіпсіздік пен жылдамдыққа баса мән беретін мессенджер. Каналдар мен топтар арқылы үлкен аудиторияға жетуге болады.
+        Боттар арқылы автоматтандыру, файл бөлісу жеңіл жүзеге асады. Хабарламалар бұлтта сақталады және құрылғылар арасында синхрондалады.
+        Құпия чаттар мен шифрлауды қолдансаңыз, жеке деректер қауіпсіздігі күшейеді.
+      </div>
+
+      <div class="photo-row">
+        <div class="photo"><img src="https://images.unsplash.com/photo-1517256064527-09c73fc73e68?q=80&w=800&auto=format&fit=crop" alt="Telegram"></div>
+        <div class="photo"><img src="https://images.unsplash.com/photo-1526378720917-1d4ff0d8b0d6?q=80&w=800&auto=format&fit=crop" alt="Chats"></div>
+      </div>
+
+      <div class="usage">
+        Қалай қолдану: ресми веб немесе мобильді клиент арқылы тіркеліңіз. Құпия чат пен екі факторлы аутентификацияны қосып, қауіпсіздікті арттырыңыз.
+      </div>
+    </div>
+  </article>
+
+  <!-- SofaScore -->
+  <article class="card" id="card-sofascore">
+    <a href="https://www.sofascore.com" target="_blank" rel="noopener noreferrer" aria-label="SofaScore">
+      <div class="logo-wrap">
+        <div class="logo-big">
+          <img src="https://logo.clearbit.com/sofascore.com" alt="SofaScore логотипі">
+        </div>
+      </div>
+    </a>
+
+    <div class="title">SofaScore</div>
+    <div class="short">Спорт нәтижелері мен статистикаға арналған жылдам сервис.</div>
+
+    <div class="actions">
+      <button class="more-btn" data-target="sofascore">Ещё</button>
+      <a class="more-btn secondary" href="https://www.sofascore.com" target="_blank" rel="noopener noreferrer">Сайтқа өту</a>
+    </div>
+
+    <div class="extra" id="extra-sofascore">
+      <div class="big-text">
+        SofaScore матч нәтижелері мен статистиканы нақты уақытта көрсетеді. Пайдаланушылар favorite командаларды қосып, хабарламалар ала алады.
+        Әр матч үшін толығырақ статистика, ойыншылар көрсеткіштері және графиктер бар. Бұл қызмет спорт аналитикасы мен сүйікті матчтарды бақылау үшін ыңғайлы.
+        Мобильді қосымша арқылы нәтижелерді кез келген уақытта көруге болады.
+      </div>
+
+      <div class="photo-row">
+        <div class="photo"><img src="https://images.unsplash.com/photo-1509099836639-18ba94b73f77?q=80&w=800&auto=format&fit=crop" alt="SofaScore"></div>
+        <div class="photo"><img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=800&auto=format&fit=crop" alt="Sports stats"></div>
+      </div>
+
+      <div class="usage">
+        Қалай қолдану: сайтқа немесе қосымшаға тіркеліп, сүйікті командаларыңызды белгілеңіз. Хабарламаларды қосып, матчтарды нақты уақыт режимінде бақылаңыз.
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<script>
+  // Mode switching (dark / light / blue)
+  const modeButtons = document.querySelectorAll('.mode-btn');
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.mode;
+      document.documentElement.classList.remove('mode-light','mode-blue');
+      if(m === 'light') document.documentElement.classList.add('mode-light');
+      if(m === 'blue') document.documentElement.classList.add('mode-blue');
+      // dark removes both classes
+    });
+  });
+
+  // Accordion "Ещё" логика
+  const moreButtons = document.querySelectorAll('.more-btn[data-target]');
+  moreButtons.forEach(b => {
+    b.addEventListener('click', () => {
+      const key = b.dataset.target;
+      const extra = document.getElementById('extra-' + key);
+      if (!extra) return;
+      const open = extra.classList.contains('open');
+      if(open){
+        extra.classList.remove('open');
+        b.textContent = 'Ещё';
+      } else {
+        extra.classList.add('open');
+        b.textContent = 'Жасыру';
+        // scroll to opened content smoothly
+        setTimeout(()=> {
+          extra.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 200);
+      }
+    });
+  });
+
+  // Ensure logos/remote images load fallback (optional)
+  // No localStorage used for privacy; simple UI only.
+</script>
+
+</body>
+<style>
+  :root{
+    --accent: #4f46e5;
+  }
+  body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    min-height:100vh;
+    background: linear-gradient(135deg,#083c6b,#071430);
+    color: #e6eef8;
+  }
+
+  /* Контент мысалы */
+  main{
+    max-width:980px;
+    margin:60px auto;
+    padding:36px;
+    background: rgba(255,255,255,0.03);
+    border-radius:12px;
+    box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+  }
+  h1{margin-top:0;color:#cfe7ff}
+  p{color: #dbe9ff;line-height:1.6}
+
+  /* Фильтр қабаты (overlay) */
+  .color-overlay{
+    position:fixed;
+    inset:0;
+    pointer-events:none; /* overlay-ды басқанда контентқа әсер етпесін */
+    mix-blend-mode: overlay; /* әсер ету режимі */
+    transition: background-color .2s ease, opacity .2s ease;
+    z-index:999; /* жоғарыда тұруы үшін */
+  }
+
+  /* Блок басқару (оң жақ жоғарғы бұрыш) */
+  .filter-panel-toggle{
+    position:fixed;
+    top:16px;
+    right:16px;
+    z-index:1100;
+  }
+  .btn{
+    background: linear-gradient(90deg,#60a5fa,#7c3aed);
+    color:#041028;
+    border:none;
+    padding:10px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:700;
+    box-shadow: 0 8px 22px rgba(11,22,60,0.45);
+  }
+
+  /* Панель параметрлері */
+  .filter-panel{
+    position:fixed;
+    top:56px;
+    right:16px;
+    width:280px;
+    background: rgba(10,18,40,0.95);
+    border: 1px solid rgba(255,255,255,0.05);
+    color:#dfefff;
+    padding:12px;
+    border-radius:12px;
+    box-shadow: 0 12px 36px rgba(2,6,23,0.6);
+    z-index:1100;
+    display:none;
+  }
+
+  .filter-panel h4{margin:0 0 8px 0;color:#a8d3ff;font-size:15px}
+  .row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  label{font-size:13px;color:#bcd9ff}
+  input[type="color"]{width:44px;height:36px;border:none;padding:0;background:none;cursor:pointer}
+  input[type="range"]{width:100%}
+  .small{font-size:12px;color:#97bce8}
+
+  .panel-actions{display:flex;gap:8px;justify-content:space-between;margin-top:8px}
+  .ghost{
+    background: transparent;
+    color:#cfe7ff;
+    border:1px solid rgba(255,255,255,0.06);
+    padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600
+  }
+
+  /* Тoggle қосу/өшіру */
+  .switch{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+  }
+  .dot{
+    width:34px;height:18px;border-radius:999px;background:#123;position:relative;border:1px solid rgba(255,255,255,0.04)
+  }
+  .dot span{position:absolute;left:3px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:all .2s ease}
+
+  /* Кішірек экрандар */
+  @media (max-width:520px){
+    .filter-panel{right:8px;left:8px;width:auto}
+    .filter-panel-toggle{right:8px;top:8px}
+  }
+</style>
+</head>
+<body>
+
+
+<!-- Overlay (фильтр қабаты) -->
+<div id="overlay" class="color-overlay" style="background-color: rgba(0,0,0,0); opacity: 0;"></div>
+
+<!-- Toggle батырмасы -->
+<div class="filter-panel-toggle">
+  <button id="toggleBtn" class="btn" aria-expanded="false">Фильтр</button>
+</div>
+
+<!-- Панель параметрлері -->
+<div id="panel" class="filter-panel" role="dialog" aria-hidden="true">
+  <h4>Фильтр параметрлері</h4>
+
+  <div class="row" style="justify-content:space-between">
+    <label class="small">Қосу/Өшіру</label>
+    <div id="power" class="switch" title="Фильтрті қосу/өшіру" role="button">
+      <div class="dot" id="dot"><span></span></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="color">Түсі</label>
+    <input type="color" id="color" value="#ff2d55" title="Түс таңдаңыз">
+  </div>
+
+  <div class="row" style="flex-direction:column;align-items:flex-start">
+    <label for="opacity">Мөлдірлік: <span id="opVal">0.30</span></label>
+    <input type="range" id="opacity" min="0" max="1" step="0.01" value="0.30">
+    <div class="small">0 — толық таза, 1 — толық блок</div>
+  </div>
+
+  <div class="row" style="flex-direction:column;align-items:flex-start;margin-top:6px">
+    <label for="mode">Амал режимі</label>
+    <select id="mode" style="padding:8px;border-radius:8px;background:#0b1b34;color:#dff; border:1px solid rgba(255,255,255,0.04)">
+      <option value="overlay">overlay (ұсынылатын)</option>
+      <option value="multiply">multiply</option>
+      <option value="screen">screen</option>
+      <option value="soft-light">soft-light</option>
+      <option value="hard-light">hard-light</option>
+    </select>
+    <div class="small">mix-blend-mode арқылы эффектіні байқап көріңіз</div>
+  </div>
+
+  <div class="panel-actions">
+    <button id="applyBtn" class="btn">Қолдану</button>
+    <button id="closeBtn" class="ghost">Жабу</button>
+  </div>
+</div>
+
+<script>
+  // Элементтер
+  const toggleBtn = document.getElementById('toggleBtn');
+  const panel = document.getElementById('panel');
+  const overlay = document.getElementById('overlay');
+  const colorInput = document.getElementById('color');
+  const opacityInput = document.getElementById('opacity');
+  const opVal = document.getElementById('opVal');
+  const applyBtn = document.getElementById('applyBtn');
+  const closeBtn = document.getElementById('closeBtn');
+  const power = document.getElementById('power');
+  const dot = document.getElementById('dot');
+  const modeSelect = document.getElementById('mode');
+
+  // Іске қосылған/өшірілген күй
+  let isOn = false;
+
+  // Тoggle панель ашу/жабу
+  toggleBtn.addEventListener('click', () => {
+    const showing = panel.style.display === 'block';
+    panel.style.display = showing ? 'none' : 'block';
+    panel.setAttribute('aria-hidden', showing ? 'true' : 'false');
+    toggleBtn.setAttribute('aria-expanded', (!showing).toString());
+  });
+
+  // Power switch click
+  power.addEventListener('click', () => {
+    isOn = !isOn;
+    updatePowerUI();
+    applyOverlay(); // моменталды қолдану/өшірілу
+  });
+
+  // UI визуалды өзгерту (тоггл)
+  function updatePowerUI(){
+    if(isOn){
+      dot.style.background = 'linear-gradient(90deg,#10b981,#06b6d4)';
+      dot.querySelector('span').style.transform = 'translateX(16px)';
+      overlay.style.pointerEvents = 'none';
+    } else {
+      dot.style.background = '';
+      dot.querySelector('span').style.transform = 'translateX(0)';
+      overlay.style.pointerEvents = 'none';
+    }
+  }
+
+  // Опacity көрсеткіші
+  opacityInput.addEventListener('input', () => {
+    opVal.textContent = Number(opacityInput.value).toFixed(2);
+  });
+
+  // Apply батырмасы — фильтрді қолданады
+  applyBtn.addEventListener('click', () => {
+    // егер қосылмаған болса — қосу
+    if(!isOn) {
+      isOn = true;
+      updatePowerUI();
+    }
+    applyOverlay();
+  });
+
+  // Close панель
+  closeBtn.addEventListener('click', () => {
+    panel.style.display = 'none';
+    panel.setAttribute('aria-hidden','true');
+    toggleBtn.setAttribute('aria-expanded','false');
+  });
+
+  // Фильтрді қолдану функциясы
+  function applyOverlay(){
+    if(!isOn){
+      overlay.style.backgroundColor = 'rgba(0,0,0,0)';
+      overlay.style.opacity = '0';
+      overlay.style.mixBlendMode = 'overlay';
+      return;
+    }
+
+    const hex = colorInput.value || '#ff2d55';
+    const opacity = parseFloat(opacityInput.value) || 0.3;
+    const mode = modeSelect.value || 'overlay';
+
+    // hex -> rgba (қарапайым түрде)
+    const rgba = hexToRgba(hex, opacity);
+
+    overlay.style.backgroundColor = rgba;
+    overlay.style.opacity = 1; // overlay өзі мөлдірлікті rgba арқылы көрсетеді
+    overlay.style.mixBlendMode = mode;
+  }
+
+  // Көмекші: hex-тен rgba-ға ауыстыру
+  function hexToRgba(hex, alpha){
+    // #RRGGBB немесе #RGB
+    let h = hex.replace('#','');
+    if(h.length === 3){
+      h = h.split('').map(ch => ch+ch).join('');
+    }
+    const bigint = parseInt(h, 16);
+    const r = (bigint >> 16) & 255;
+    const g = (bigint >> 8) & 255;
+    const b = bigint & 255;
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
+  // Бастапқы мәндерді қолдану (қажет болса)
+  // isOn = true; updatePowerUI(); applyOverlay();
+
+  // Терезе сыртында шерту — панель жабылуы
+  window.addEventListener('click', (e) => {
+    if(!panel.contains(e.target) && e.target !== toggleBtn){
+      //panel.style.display = 'none';
+    }
+  });
+
+  // Пернетақта Esc арқылы жабу
+  window.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape') {
+      panel.style.display = 'none';
+    }
+  });
+</script>
+
+ul> 
+    <li><a href = "sait16.html">регистрация</a></li>
+     <li><a href = "index.html">о сайте</a></li>
+       <li><a href = "rabota.html">сайт кызметы</a></li>
+       <li><a href = "karta.html">карта и видио</a></li
+ </ul
+</html>
+
